@@ -4,7 +4,7 @@ Status: active SOA v1.0 migration gate
 
 Baseline ID: `soa-legacy-reference-mitnc-v0.1`
 
-Source revision: `0000000000000000000000000000000000000000`
+Source revision: `def22191b523066cf47955af5586b990c695396a`
 
 ## Purpose
 

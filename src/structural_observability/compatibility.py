@@ -31,7 +31,7 @@ from .suite import run_suite
 BASELINE_SCHEMA_VERSION = "soa-legacy-compatibility-baseline.v0.1"
 COMPARISON_SCHEMA_VERSION = "soa-legacy-compatibility-comparison.v0.1"
 BASELINE_ID = "soa-legacy-reference-mitnc-v0.1"
-SOURCE_REVISION = "0000000000000000000000000000000000000000"
+SOURCE_REVISION = "def22191b523066cf47955af5586b990c695396a"
 PACKAGE_VERSION = "0.1.0"
 MANIFEST_FILENAME = "manifest.json"
 BASELINE_REQUIRED_FIELDS = frozenset(
