@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "structural-observability"
+version = "0.1.0"
+description = "Reference implementation of Structural Observability algorithms."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Invariant Dynamics Holdings LLC" }]
+license = { text = "MIT + No Capture License (MITNC-1.1) (LicenseRef-MITNC-1.1)" }
+dependencies = [
+  "numpy>=1.24",
+]
+
+[project.scripts]
+structural-observability = "structural_observability.cli:main"
+
+[project.optional-dependencies]
+dev = [
+  "jsonschema>=4.21",
+  "pytest>=7.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+structural_observability = [
+  "py.typed",
+  "schemas/*.json",
+  "schemas/v1/*.json",
+  "pilot_inputs/*.json",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

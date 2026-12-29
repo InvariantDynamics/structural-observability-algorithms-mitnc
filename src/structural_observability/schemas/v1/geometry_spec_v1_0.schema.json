@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/v1/geometry-spec.v1.0.json",
+  "title": "SOA GeometrySpec v1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "geometry_kind",
+    "backend_id",
+    "backend_version",
+    "capability_requirements",
+    "coordinate_domain",
+    "metric_spec",
+    "connection_spec",
+    "path_policy",
+    "curvature_spec",
+    "validity_domain",
+    "estimator_ref",
+    "estimator_digest",
+    "calibration_ref",
+    "invalidation_conditions",
+    "content_digest"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonEmptyObject": {
+      "type": "object",
+      "minProperties": 1
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "soa-geometry-spec.v1.0"},
+    "geometry_kind": {
+      "enum": [
+        "graph_discrete",
+        "vector_euclidean",
+        "riemannian_intrinsic"
+      ]
+    },
+    "backend_id": {"type": "string", "minLength": 1},
+    "backend_version": {"type": "string", "minLength": 1},
+    "capability_requirements": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "coordinate_domain": {"$ref": "#/$defs/nonEmptyObject"},
+    "metric_spec": {"type": ["object", "null"]},
+    "connection_spec": {"type": ["object", "null"]},
+    "path_policy": {"type": ["object", "null"]},
+    "curvature_spec": {"type": ["object", "null"]},
+    "validity_domain": {"$ref": "#/$defs/nonEmptyObject"},
+    "estimator_ref": {"type": ["string", "null"], "minLength": 1},
+    "estimator_digest": {
+      "oneOf": [
+        {"$ref": "#/$defs/sha256"},
+        {"type": "null"}
+      ]
+    },
+    "calibration_ref": {"type": ["string", "null"], "minLength": 1},
+    "invalidation_conditions": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "content_digest": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "geometry_kind": {"const": "riemannian_intrinsic"}
+        },
+        "required": ["geometry_kind"]
+      },
+      "then": {
+        "properties": {
+          "metric_spec": {
+            "type": "object",
+            "required": ["constructor", "positive_definiteness_policy"]
+          },
+          "connection_spec": {
+            "type": "object",
+            "required": ["type", "assumptions"]
+          },
+          "path_policy": {
+            "type": "object",
+            "required": [
+              "selection_rule",
+              "cut_locus_policy",
+              "singularity_policy",
+              "disconnected_policy",
+              "nonconvergence_policy"
+            ]
+          },
+          "validity_domain": {
+            "type": "object",
+            "required": ["manifold_status"],
+            "properties": {
+              "manifold_status": {
+                "enum": ["model_assumption", "bounded_empirical_result"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"curvature_spec": {"type": "object"}},
+        "required": ["curvature_spec"]
+      },
+      "then": {
+        "properties": {
+          "curvature_spec": {
+            "required": ["uncertainty", "calibration_domain"]
+          },
+          "estimator_ref": {"type": "string", "minLength": 1},
+          "estimator_digest": {"$ref": "#/$defs/sha256"},
+          "calibration_ref": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/legacy-compatibility-baseline.v0.1.json",
+  "title": "SOA Legacy Compatibility Baseline v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "baseline_id",
+    "source_revision",
+    "package_version",
+    "contracts",
+    "schemas",
+    "artifacts",
+    "limitations",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "soa-legacy-compatibility-baseline.v0.1"},
+    "baseline_id": {"type": "string", "minLength": 1},
+    "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "package_version": {"type": "string", "minLength": 1},
+    "contracts": {
+      "type": "object",
+      "required": ["public_entrypoint", "record_families", "canonical_json", "comparison_default"],
+      "additionalProperties": false,
+      "properties": {
+        "public_entrypoint": {"type": "string", "minLength": 1},
+        "record_families": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "minItems": 4,
+          "uniqueItems": true
+        },
+        "canonical_json": {"type": "string", "minLength": 1},
+        "comparison_default": {"const": "exact"}
+      }
+    },
+    "schemas": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    },
+    "artifacts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["path", "semantic_type", "sha256", "bytes"],
+        "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string", "pattern": "^[A-Za-z0-9._-]+\\.json$"},
+          "semantic_type": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "bytes": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

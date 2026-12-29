@@ -1,0 +1,41 @@
+{
+  "schema_version": "paired-frame-pilot-input.v0.1",
+  "input_id": "diamond-dag-5",
+  "family": "diamond_dag",
+  "target_node": "sink",
+  "mesh": {
+    "time_index": "v0.12-diamond-dag",
+    "nodes": ["ingress", "branch_a", "branch_b", "merge", "sink"],
+    "directed_edges": [["ingress", "branch_a"], ["ingress", "branch_b"], ["branch_a", "merge"], ["branch_b", "merge"], ["merge", "sink"]],
+    "edge_weights": [1.0, 0.8, 0.9, 1.0, 0.7],
+    "telemetry_matrix": [[4.0, 1.0, 0.5], [3.1, 1.5, 0.8], [2.8, 1.2, 1.1], [2.0, 2.5, 1.6], [1.0, 3.0, 2.2]],
+    "metadata": {
+      "diagnostic_potential": [5.0, 4.0, 3.5, 2.5, 1.5],
+      "previous_potential": [4.5, 3.6, 3.1, 2.2, 1.2],
+      "true_root": "ingress"
+    }
+  },
+  "config": {
+    "alpha": 0.7,
+    "topology_k": null,
+    "telemetry_k": 3,
+    "sigma_sp": 2.0,
+    "topology_mode": "reverse",
+    "normalization_method": "row_normalized",
+    "symmetrize": true,
+    "standardize_telemetry": true,
+    "neighborhood_k": null,
+    "neighborhood_threshold": 1e-12,
+    "include_self_neighborhood": false,
+    "zero_row_affinity": "zero",
+    "empty_neighborhood": "undefined",
+    "chart_method": "identity",
+    "chart_dimension": 2,
+    "diffusion_steps": 1,
+    "diffusion_beta": 0.85,
+    "leadlag_max_lag": 1,
+    "seed": 1201,
+    "epsilon": 1e-9,
+    "frame_id": "paired-frame-independent-provenance-v0.12-diamond-dag-5-source"
+  }
+}

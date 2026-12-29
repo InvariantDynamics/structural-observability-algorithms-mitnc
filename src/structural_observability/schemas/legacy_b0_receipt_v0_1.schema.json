@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/legacy-b0-receipt.v0.1.json",
+  "title": "SOA Legacy B0 Measurement Receipt v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "measured_at_utc",
+    "baseline",
+    "source_state",
+    "dependency_locks",
+    "environment",
+    "api_contract",
+    "cli_contract",
+    "benchmark_configuration",
+    "benchmark_summary",
+    "raw_samples_artifact",
+    "preflight_compatibility",
+    "qualification",
+    "limitations",
+    "claim_boundary",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "soa-legacy-b0-receipt.v0.1"},
+    "receipt_id": {"type": "string", "minLength": 1},
+    "measured_at_utc": {"type": "string", "format": "date-time"},
+    "baseline": {
+      "type": "object",
+      "required": ["baseline_id", "source_revision", "manifest_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "baseline_id": {"type": "string", "minLength": 1},
+        "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "source_state": {"type": "object", "minProperties": 1},
+    "dependency_locks": {"type": "object", "minProperties": 2},
+    "environment": {"type": "object", "minProperties": 1},
+    "api_contract": {
+      "type": "object",
+      "required": ["module", "exports", "snapshot_sha256"],
+      "properties": {
+        "module": {"const": "structural_observability"},
+        "exports": {"type": "object", "minProperties": 1},
+        "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "cli_contract": {"type": "object", "minProperties": 1},
+    "benchmark_configuration": {
+      "type": "object",
+      "required": ["samples_per_workload", "warmups_per_process", "workloads", "child_environment_overrides"],
+      "properties": {
+        "samples_per_workload": {"type": "integer", "minimum": 1},
+        "warmups_per_process": {"type": "integer", "minimum": 0},
+        "workloads": {"type": "object", "minProperties": 1},
+        "child_environment_overrides": {"type": "object", "minProperties": 1}
+      }
+    },
+    "benchmark_summary": {"type": "object", "minProperties": 1},
+    "raw_samples_artifact": {
+      "type": "object",
+      "required": ["path", "sha256", "bytes", "records", "schema_version"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"const": "raw-samples.jsonl"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "records": {"type": "integer", "minimum": 1},
+        "schema_version": {"const": "soa-legacy-b0-sample.v0.1"}
+      }
+    },
+    "preflight_compatibility": {
+      "type": "object",
+      "required": ["mode", "passed", "total_differences"],
+      "properties": {
+        "mode": {"const": "exact"},
+        "passed": {"const": true},
+        "total_differences": {"const": 0}
+      }
+    },
+    "qualification": {
+      "type": "object",
+      "required": ["status", "baseline_revision_is_ancestor", "legacy_runtime_matches_baseline", "worktree_clean", "environment_kind", "isolated_locked_environment", "fresh_environment_count"],
+      "properties": {
+        "status": {"enum": ["qualified_reference_candidate", "unqualified_dirty_worktree", "unqualified_revision_mismatch", "unqualified_legacy_source_mismatch"]},
+        "baseline_revision_is_ancestor": {"type": "boolean"},
+        "legacy_runtime_matches_baseline": {"type": "boolean"},
+        "worktree_clean": {"type": "boolean"},
+        "environment_kind": {"enum": ["ambient", "isolated_locked"]},
+        "isolated_locked_environment": {"type": "boolean"},
+        "fresh_environment_count": {"const": 1}
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "claim_boundary": {"type": "string", "minLength": 1},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

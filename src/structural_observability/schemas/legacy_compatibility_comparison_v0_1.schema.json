@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/legacy-compatibility-comparison.v0.1.json",
+  "title": "SOA Legacy Compatibility Comparison v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "baseline_id",
+    "source_revision",
+    "mode",
+    "abs_tol",
+    "rel_tol",
+    "passed",
+    "total_differences",
+    "reported_differences",
+    "differences_truncated",
+    "expected_manifest_sha256",
+    "actual_manifest_sha256",
+    "runtime_environment",
+    "claim_boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": "soa-legacy-compatibility-comparison.v0.1"},
+    "baseline_id": {"type": "string", "minLength": 1},
+    "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "mode": {"enum": ["exact", "portable"]},
+    "abs_tol": {"type": "number", "minimum": 0},
+    "rel_tol": {"type": "number", "minimum": 0},
+    "passed": {"type": "boolean"},
+    "total_differences": {"type": "integer", "minimum": 0},
+    "reported_differences": {"type": "array", "items": {"type": "object"}},
+    "differences_truncated": {"type": "boolean"},
+    "expected_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "actual_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "runtime_environment": {
+      "type": "object",
+      "required": ["python", "python_implementation", "numpy", "platform", "machine", "byteorder"],
+      "additionalProperties": {"type": "string"}
+    },
+    "claim_boundary": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}

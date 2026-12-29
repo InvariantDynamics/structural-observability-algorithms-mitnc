@@ -1,0 +1,24 @@
+{
+  "aggregate": {
+    "n_trials": 12,
+    "small_denominator_warning_rate": 0.16666666666666666,
+    "top5_rate": 0.4166666666666667
+  },
+  "warnings": {
+    "invalid_denominator_trials": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      11
+    ],
+    "small_denominator_trials": [
+      0,
+      10
+    ]
+  }
+}

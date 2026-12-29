@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/paired-shadow-suite.v0.1.json",
+  "title": "Paired-Frame Generalization Suite",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "suite_id", "generated_at", "comparison_contract", "families", "cases", "limitations"],
+  "properties": {
+    "schema_version": {"const": "paired-shadow-suite.v0.1"},
+    "suite_id": {"const": "paired-frame-generalization-v0.11"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "comparison_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "shadow_schema_version", "mof_schema_version", "support_rule", "epsilon"],
+      "properties": {
+        "method": {"const": "paired_mof_comparison_v0.1"},
+        "shadow_schema_version": {"const": "shadow-record.v0.2"},
+        "mof_schema_version": {"const": "mof-record.v0.2"},
+        "support_rule": {"const": "incident_affinity_and_shared_operator_signal"},
+        "epsilon": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "families": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {"$ref": "#/$defs/family"}
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": {"$ref": "#/$defs/case"}
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "node_count"],
+      "properties": {
+        "family": {"enum": ["path", "star", "cycle", "binary_tree"]},
+        "node_count": {"type": "integer", "minimum": 4, "maximum": 7}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "family", "node_count", "case_kind", "candidate_id", "source_mof", "restricted_mof", "shadow_record", "expected"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "family": {"enum": ["path", "star", "cycle", "binary_tree"]},
+        "node_count": {"type": "integer", "minimum": 4, "maximum": 7},
+        "case_kind": {
+          "enum": ["identity_control", "permutation_control", "support_preserving_control", "support_collapse_boundary"]
+        },
+        "candidate_id": {"type": "string", "minLength": 1},
+        "source_mof": {"type": "object"},
+        "restricted_mof": {"type": "object"},
+        "shadow_record": {"type": "object"},
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["metric_relation", "candidate_support", "declared_blind_nodes"],
+          "properties": {
+            "metric_relation": {"enum": ["zero", "support_preserving_nonzero", "support_collapse_nonzero"]},
+            "candidate_support": {"enum": ["supported", "unsupported"]},
+            "declared_blind_nodes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"case_kind": {"const": "identity_control"}},
+            "required": ["case_kind"]
+          },
+          "then": {
+            "properties": {
+              "expected": {
+                "properties": {
+                  "metric_relation": {"const": "zero"},
+                  "candidate_support": {"const": "supported"},
+                  "declared_blind_nodes": {"maxItems": 0}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"case_kind": {"const": "permutation_control"}},
+            "required": ["case_kind"]
+          },
+          "then": {
+            "properties": {
+              "expected": {
+                "properties": {
+                  "metric_relation": {"const": "zero"},
+                  "candidate_support": {"const": "supported"},
+                  "declared_blind_nodes": {"maxItems": 0}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"case_kind": {"const": "support_preserving_control"}},
+            "required": ["case_kind"]
+          },
+          "then": {
+            "properties": {
+              "expected": {
+                "properties": {
+                  "metric_relation": {"const": "support_preserving_nonzero"},
+                  "candidate_support": {"const": "supported"},
+                  "declared_blind_nodes": {"maxItems": 0}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"case_kind": {"const": "support_collapse_boundary"}},
+            "required": ["case_kind"]
+          },
+          "then": {
+            "properties": {
+              "expected": {
+                "properties": {
+                  "metric_relation": {"const": "support_collapse_nonzero"},
+                  "candidate_support": {"const": "unsupported"},
+                  "declared_blind_nodes": {"minItems": 1, "maxItems": 1}
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

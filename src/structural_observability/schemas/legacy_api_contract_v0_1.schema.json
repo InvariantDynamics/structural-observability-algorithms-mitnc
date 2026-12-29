@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/legacy-api-contract.v0.1.json",
+  "title": "SOA Legacy Public API Contract v0.1",
+  "type": "object",
+  "required": ["schema_version", "module", "exports", "snapshot_sha256"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "soa-legacy-api-contract.v0.1"},
+    "module": {"const": "structural_observability"},
+    "exports": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["kind", "signature", "module"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {"enum": ["class", "callable", "value"]},
+          "signature": {"type": ["string", "null"]},
+          "module": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

@@ -1,0 +1,1 @@
+{"nodes":["root","svc_a","svc_b","leaf"],"directed_edges":[["root","svc_a"],["svc_a","svc_b"],["svc_b","leaf"]],"true_root":"root"}

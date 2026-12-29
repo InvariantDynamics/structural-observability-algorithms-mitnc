@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{booktabs}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{assumption}{Assumption}[section]
+\newtheorem{invariant}{Invariant}[section]
+
+\DeclareMathOperator{\MOF}{MOF}
+\DeclareMathOperator{\SOA}{SOA}
+\DeclareMathOperator{\Norm}{Norm}
+\DeclareMathOperator{\Chart}{Chart}
+\DeclareMathOperator{\Neighborhood}{Neighborhood}
+\DeclareMathOperator{\Potential}{Potential}
+\DeclareMathOperator{\argsort}{argsort}
+\DeclareMathOperator{\clip}{clip}
+
+\title{Structural Observability, Mutual Observability Fields, and the Structural Observability Algorithm\\
+\large Implementation-Facing Formal Specification}
+\author{Invariant Dynamics Holdings LLC}
+\date{v0.2-latex, 2026-06-10}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document is the canonical LaTeX formal specification for the executable Structural Observability reference package. It defines the mathematical objects, notation, implementation records, calibration guards, and claim boundaries required by the Python implementation. The preserved Markdown and DOCX artifacts under \texttt{structural\_observability\_v0\_2\_package/} are provenance imports; this LaTeX source is the living formal contract for implementation-facing work.
+\end{abstract}
+
+\section{Purpose and claim boundary}
+
+Structural Observability is the theory of what can be inferred, navigated, diagnosed, or governed under constrained observation. The Mutual Observability Field is a frame-conditioned relational field constructed over an observability mesh. The Structural Observability Algorithm constructs that field, applies structural diagnostic operators, ranks candidate causes, and calibrates recoverable signal against null and telemetry references.
+
+This specification is not an empirical result. Empirical claims remain bound to experiment reports, control gates, seeds, and source-specific run metadata. Neural tomology and neural tomography are formal extensions in this document; they are not empirical claims of the current service-mesh reference implementation.
+
+\section{Notation}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Symbol & Domain & Meaning \\
+\midrule
+$t$ & $t\in\mathbb{T}$ & time or discrete observation index \\
+$\mathcal{M}$ & measurable space & latent system state space \\
+$\mathcal{U}$ & set or measurable space & action/control space \\
+$\Xi$ & set or measurable space & exogenous disturbances \\
+$f_{\mathrm{dyn}}$ & $\mathcal{M}\times\mathcal{U}\times\Xi\to\mathcal{M}$ & system dynamics \\
+$\pi_r$ & $\mathcal{M}\to\mathcal{N}_r$ & observation map for regime $r$ \\
+$V$ & finite set & components, services, agents, or neural sites \\
+$E(t)$ & $V\times V$ relation & directed structural couplings \\
+$W(t)$ & edge-weight map & coupling fidelity, latency, reliability, or influence \\
+$X(t)$ & node-indexed tensor & telemetry, state proxies, activations, logs, or features \\
+$G_o(t)$ & tuple & observability mesh $(V,E(t),W(t),X(t))$ \\
+$G(t)$ & tuple & structural graph $(V,E(t),W(t))$ \\
+$\mathcal{F}$ & tuple & observer frame \\
+$P_{\mathcal{F}}$ & projection/transformation & observer-frame observable-state map \\
+$S_{\mathcal{F}}(t;\alpha)$ & $|V|\times|V|$ matrix & frame-conditioned observability affinity \\
+$T_{\mathcal{F}}(t)$ & row-stochastic matrix & transition matrix derived from affinity \\
+$\Phi_{\mathcal{F}}(t)$ & $V\to\mathbb{R}^d$ & chart or embedding \\
+$N_{\mathcal{F}}(v,t)$ & subset of $V$ & neighborhood rule output \\
+$U_{\mathcal{F}}(t)$ & $V\to\mathbb{R}$ & diagnostic potential \\
+$\mathcal{D}_{\mathcal{F}}$ & set of maps & structural diagnostic operator family \\
+$D_{\mathcal{F}}(t)$ & dictionary/tuple & evaluated diagnostic fields \\
+$O^{\mathcal{F}}_{i\to j}$ & $[0,1]$ & directional observability \\
+$M^{\mathcal{F}}_{ij}$ & $[0,1]$ & symmetric mutual observability \\
+$d^{\mathcal{F}}_{ij}$ & $\mathbb{R}_{\ge0}$ & observability distance \\
+$\epsilon$ & $\mathbb{R}_{>0}$ & numerical stabilizer \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{invariant}[Projection and transition notation]
+$P_{\mathcal{F}}$ is reserved for observer-frame projection. Transition matrices derived from frame affinities are written $T_{\mathcal{F}}$. The implementation must not use projection notation for transition matrices.
+\end{invariant}
+
+\section{Latent systems and observation}
+
+\begin{definition}[Latent system]
+A latent system is a tuple
+\[
+\mathcal{S}=(\mathcal{M},\mathcal{U},\Xi,f_{\mathrm{dyn}}),
+\]
+where $\mathcal{M}$ is the latent state space, $\mathcal{U}$ is an action or control space, $\Xi$ is an exogenous disturbance space, and
+\[
+x_{t+1}=f_{\mathrm{dyn}}(x_t,u_t,\xi_t).
+\]
+No linearity, stationarity, Markov sufficiency, smoothness, or full observability is assumed unless a later model class explicitly adds it.
+\end{definition}
+
+\begin{definition}[Observability regime]
+An observability regime $r$ is a measurable map
+\[
+\pi_r:\mathcal{M}\to\mathcal{N}_r,
+\]
+where $\mathcal{N}_r$ is a finite-capacity representational space. The observed state is $y_t=\pi_r(x_t)$. The map $\pi_r$ is generally non-injective.
+\end{definition}
+
+\begin{definition}[Blind set]
+The blind set of regime $r$ at representation $y$ is
+\[
+\mathcal{B}_r(y)=\{x\in\mathcal{M}:\pi_r(x)=y\}.
+\]
+When $\pi_r$ is differentiable at $x$, the infinitesimal blind subspace is $\ker D\pi_r(x)$.
+\end{definition}
+
+\begin{proposition}[Projection loss]
+If $\pi_r$ is non-injective, then there exist $x_1,x_2\in\mathcal{M}$ such that $x_1\ne x_2$ and $\pi_r(x_1)=\pi_r(x_2)$. No observer restricted to $\pi_r$ can distinguish $x_1$ from $x_2$ using that representation alone.
+\end{proposition}
+
+\begin{proof}
+This follows directly from non-injectivity. The indistinguishable pair lies in the same fiber of $\pi_r$.
+\end{proof}
+
+\section{Observability meshes and frames}
+
+\begin{definition}[Observability mesh]
+An observability mesh is a time-indexed directed weighted graph with node-level observations:
+\[
+G_o(t)=(V,E(t),W(t),X(t)).
+\]
+The mesh is the discrete substrate. It is not automatically a smooth manifold. Geometric language enters only after a frame, affinity, chart, and neighborhood rule have been specified.
+\end{definition}
+
+\begin{definition}[Observer frame]
+A minimal observer frame is
+\[
+\mathcal{F}=(P_{\mathcal{F}},S_{\mathcal{F}},\Phi_{\mathcal{F}},N_{\mathcal{F}},\mathcal{D}_{\mathcal{F}}),
+\]
+where $P_{\mathcal{F}}$ selects or transforms observable dimensions, $S_{\mathcal{F}}$ converts topology and telemetry into pairwise observability weights, $\Phi_{\mathcal{F}}$ gives a chart, $N_{\mathcal{F}}$ gives neighborhoods, and $\mathcal{D}_{\mathcal{F}}$ is a structural diagnostic operator family.
+\end{definition}
+
+\begin{definition}[Extended observer frame]
+For algorithmic work,
+\[
+\mathcal{F}=(P_{\mathcal{F}},S_{\mathcal{F}},\Phi_{\mathcal{F}},N_{\mathcal{F}},U_{\mathcal{F}},\mathcal{D}_{\mathcal{F}},\Lambda_{\mathcal{F}}),
+\]
+where $U_{\mathcal{F}}$ is a diagnostic potential and $\Lambda_{\mathcal{F}}$ contains windowing, decay, normalization, fallback, seed, and control-suite parameters. Projected telemetry is
+\[
+X_{\mathcal{F}}(t)=P_{\mathcal{F}}X(t).
+\]
+\end{definition}
+
+\begin{definition}[Frame admissibility]
+A frame is admissible for mesh $G_o(t)$ when projected telemetry is defined for all in-scope nodes, affinities are finite and nonnegative, charts are defined where required, neighborhoods are finite possibly empty sets, and each empty-neighborhood or zero-row case has an explicit fallback or is reported as undefined.
+\end{definition}
+
+\section{Affinities, charts, neighborhoods, and fields}
+
+\begin{definition}[Topological and telemetry affinities]
+Topological affinity is a map $S_{\mathrm{topo}}(t):V\times V\to\mathbb{R}_{\ge0}$ constructed from $E(t)$ and $W(t)$. Telemetry affinity under frame $\mathcal{F}$ is $S_{\mathrm{tel},\mathcal{F}}(t):V\times V\to\mathbb{R}_{\ge0}$ constructed from $X_{\mathcal{F}}(t)$.
+\end{definition}
+
+\begin{definition}[Normalized blended observability affinity]
+Before blending, both channels are normalized by a declared convention $\Norm_\Lambda$:
+\[
+\bar{S}_{\mathrm{topo}}(t)=\Norm_\Lambda(S_{\mathrm{topo}}(t)),\qquad
+\bar{S}_{\mathrm{tel},\mathcal{F}}(t)=\Norm_\Lambda(S_{\mathrm{tel},\mathcal{F}}(t)).
+\]
+For $\alpha\in[0,1]$,
+\[
+S_{\mathcal{F}}(t;\alpha)=\alpha\bar{S}_{\mathrm{topo}}(t)+(1-\alpha)\bar{S}_{\mathrm{tel},\mathcal{F}}(t).
+\]
+Thus $\alpha$ is the topology weight and $1-\alpha$ is the telemetry weight.
+\end{definition}
+
+\begin{definition}[Mutual Observability Field]
+Given an admissible frame $\mathcal{F}$ and mesh $G_o(t)$, the pre-operator field core is
+\[
+\MOF^0_{\mathcal{F}}(t)=\left(V,S_{\mathcal{F}}(t),\Phi_{\mathcal{F}}(t),N_{\mathcal{F}}(t),U_{\mathcal{F}}(t)\right).
+\]
+Evaluated diagnostic fields are
+\[
+D_{\mathcal{F}}(t)=\{d_D(t):D\in\mathcal{D}_{\mathcal{F}},\ d_D(t)=D(\MOF^0_{\mathcal{F}}(t))\}.
+\]
+The full field is
+\[
+\MOF_{\mathcal{F}}(t)=\left(V,S_{\mathcal{F}}(t),\Phi_{\mathcal{F}}(t),N_{\mathcal{F}}(t),U_{\mathcal{F}}(t),D_{\mathcal{F}}(t)\right).
+\]
+\end{definition}
+
+\section{Directional observability and distance}
+
+\begin{definition}[Directional observability]
+Directional observability from node $i$ to node $j$ under frame $\mathcal{F}$ is a bounded inferability score
+\[
+O^{\mathcal{F}}_{i\to j}(t)\in[0,1].
+\]
+For decoder-based estimates, a raw improvement score may be clipped before use as an affinity:
+\[
+\widehat{O}^{\mathcal{F}}_{i\to j}=\clip_{[0,1]}\left(1-\frac{\mathcal{L}(q_{i\to j}(Y_i),Z_j)}{\mathcal{L}(q_{0\to j}(C),Z_j)+\epsilon}\right).
+\]
+\end{definition}
+
+\begin{definition}[Symmetric mutual observability]
+Directional observability is generally asymmetric. Symmetric mutual observability is harmonic:
+\[
+M^{\mathcal{F}}_{ij}(t)=\frac{2O^{\mathcal{F}}_{i\to j}(t)O^{\mathcal{F}}_{j\to i}(t)}{O^{\mathcal{F}}_{i\to j}(t)+O^{\mathcal{F}}_{j\to i}(t)+\epsilon}.
+\]
+This penalizes one-way inferability.
+\end{definition}
+
+\begin{definition}[Observability distance]
+For $M^{\mathcal{F}}_{ij}\in[0,1]$, define
+\[
+d^{\mathcal{F}}_{ij}=-\log\left(\epsilon+(1-\epsilon)M^{\mathcal{F}}_{ij}\right).
+\]
+This gives distance $0$ at perfect mutual observability and a finite numerical proxy for disconnection at $M^{\mathcal{F}}_{ij}=0$.
+\end{definition}
+
+\section{Structural operators and SOA}
+
+\begin{definition}[Structural diagnostic operator]
+A structural diagnostic operator is a map
+\[
+D:\MOF^0_{\mathcal{F}}(t)\to\mathbb{R}^{|V|}\quad\text{or}\quad\mathbb{R}^{|V|\times d_D}.
+\]
+Structural operators act on the pre-operator MOF core and produce diagnostic fields, scores, flows, divergences, basin assignments, or root-likelihood scores.
+\end{definition}
+
+\begin{definition}[Backward diffusion score]
+Let $T_{\mathcal{F}}$ be a row-normalized transition matrix derived from $S_{\mathcal{F}}$ under a declared edge orientation. Given potential $U_{\mathcal{F}}$, backward diffusion may compute
+\[
+r_{\mathrm{bd}}=(I-\beta T_{\mathcal{F}}^\top)^{-1}U_{\mathcal{F}},\qquad 0<\beta<1,
+\]
+or iteratively
+\[
+r^{(k+1)}=U_{\mathcal{F}}+\beta T_{\mathcal{F}}^\top r^{(k)}.
+\]
+The orientation convention for $T_{\mathcal{F}}$ must be reported.
+\end{definition}
+
+\begin{definition}[Structural score and ranking]
+Let $\mathcal{R}$ combine one or more operator outputs into a node score
+\[
+\sigma_{\mathcal{F}}(v,t)=\mathcal{R}(D_{\mathcal{F}}(t),v).
+\]
+The predicted root ranking is
+\[
+\widehat{r}_{\mathcal{F}}(t)=\argsort_{v\in V}(-\sigma_{\mathcal{F}}(v,t)).
+\]
+\end{definition}
+
+\begin{definition}[Structural Observability Algorithm]
+The Structural Observability Algorithm is the frame-indexed procedure
+\[
+\SOA_{\mathcal{F},\Theta}:G_o(t)\mapsto(\texttt{MOFRecord},\texttt{RankingRecord},\texttt{CalibrationRecord},\texttt{ShadowRecord}).
+\]
+It validates the mesh, projects telemetry, constructs and normalizes affinities, blends them, builds charts and neighborhoods, computes potential, applies structural operators, ranks candidates, evaluates controls, computes calibration, and emits implementation records.
+\end{definition}
+
+\section{Evaluation and calibration}
+
+\begin{definition}[Mean reciprocal rank]
+For $Q$ root-localization trials with true root $r_q$ and predicted rank $\operatorname{rank}_q(r_q)$,
+\[
+\operatorname{MRR}=\frac{1}{Q}\sum_{q=1}^Q\frac{1}{\operatorname{rank}_q(r_q)}.
+\]
+\end{definition}
+
+\begin{definition}[Telemetry-calibrated observability recovery]
+Let $M_{\mathrm{SO}}$ be the structural-operator score, $M_{\mathrm{tel}}$ the telemetry-only reference, and $M_{\mathrm{rand}}$ the random-rank null. The denominator is
+\[
+\Delta_{\mathrm{den}}=M_{\mathrm{tel}}-M_{\mathrm{rand}}.
+\]
+If $\Delta_{\mathrm{den}}>0$,
+\[
+R_{\mathrm{obs}}=\frac{M_{\mathrm{SO}}-M_{\mathrm{rand}}}{M_{\mathrm{tel}}-M_{\mathrm{rand}}},\qquad
+\Delta_{\mathrm{obs}}=1-R_{\mathrm{obs}}.
+\]
+If $\Delta_{\mathrm{den}}\le0$, then $R_{\mathrm{obs}}$ and $\Delta_{\mathrm{obs}}$ are undefined. In all cases,
+\[
+\Delta_{\mathrm{abs}}=M_{\mathrm{SO}}-M_{\mathrm{rand}}.
+\]
+\end{definition}
+
+\begin{definition}[Canonical controls]
+The canonical control tuple is
+\[
+(M_{\mathrm{SO}},M_{\mathrm{rand}},M_{\mathrm{degree}},M_{\mathrm{shufA}},M_{\mathrm{shufT}},M_{\mathrm{time}},M_{\mathrm{topo}},M_{\mathrm{tel}},M_{\mathrm{best1}}).
+\]
+Negative controls must remain separately named and must not be collapsed into a single aggregate control.
+\end{definition}
+
+\begin{definition}[Claim gates]
+Projected-shadow detectability is supported when telemetry-calibrated recovery is defined and positive. A strict structural-observability gate requires $M_{\mathrm{SO}}$ to exceed named null and ablation controls and satisfy the configured rank threshold. Operational superiority requires structural performance to exceed telemetry-only and best-single-channel references. These are separate claims.
+\end{definition}
+
+\section{Perceptual shadows and deferred extensions}
+
+\begin{definition}[Perceptual shadow]
+A perceptual shadow is a frame-restriction transformation
+\[
+\mathsf{Shadow}_{\mathcal{F}\to\mathcal{F}'}:\MOF_{\mathcal{F}}(t)\to\MOF_{\mathcal{F}'}(t),\qquad \mathcal{F}'\preceq\mathcal{F}.
+\]
+It is the distortion of local navigational guidance caused by projection, compression, deletion, delay, aggregation, or restricted cross-correlation.
+\end{definition}
+
+\begin{definition}[Field distortion]
+A field distortion functional is a map
+\[
+\delta_{\MOF}:\MOF_{\mathcal{F}}(t)\times\MOF_{\mathcal{F}'}(t)\times\mathcal{A}\to\mathbb{R}_{\ge0},
+\]
+where $\mathcal{A}$ is an alignment map family. This reference package implements a bounded node-bijective comparison using normalized affinity distortion, neighborhood Jaccard distortion, and shared-operator cosine distortion. It does not implement the full distinguishability-collapse or latent-state shadow problem.
+\end{definition}
+
+\begin{definition}[Neural tomology and tomography]
+Neural tomology studies identifiability, gauge equivalence, blind spaces, and admissible reconstruction under neural scan families. Neural tomography is the inverse problem of reconstructing a latent neural object from partial neural scans. These concepts are formal extensions here and require neural-specific scan experiments before carrying empirical claims.
+\end{definition}
+
+\section{Implementation record contract}
+
+The minimal executable SOA slice must emit:
+\begin{enumerate}[nosep]
+  \item \texttt{MOFRecord}: estimated field, frame metadata, potential, neighborhoods, and diagnostic fields.
+  \item \texttt{RankingRecord}: candidate scores, ranking, top-$k$ lists, and known-root metrics when labels exist.
+  \item \texttt{CalibrationRecord}: control metrics, denominator metadata, recovery fields, absolute lift, and gate results.
+  \item \texttt{ShadowRecord}: source/restricted frame identifiers, alignment map, distortion fields, node-level guidance inconsistency, and support-collapse summary when evaluated.
+\end{enumerate}
+
+\section{Non-claims}
+
+The implementation and this formal specification do not by themselves establish universal structural observability, real-incident validity, literal Riemannian curvature, operational superiority over complete telemetry, or neural tomography/tomology empirical validity.
+
+\end{document}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/legacy-cli-contract.v0.1.json",
+  "title": "SOA Legacy CLI Contract v0.1",
+  "type": "object",
+  "required": ["schema_version", "cases", "snapshot_sha256"],
+  "additionalProperties": false,
+  "$defs": {
+    "case": {
+      "type": "object",
+      "required": [
+        "argv",
+        "expected_exit_code",
+        "exit_code",
+        "stdout_kind",
+        "stdout_sha256",
+        "stdout_json_sha256",
+        "stdout_bytes",
+        "stderr_sha256",
+        "stderr_bytes",
+        "semantic_summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "expected_exit_code": {"type": "integer"},
+        "exit_code": {"type": "integer"},
+        "stdout_kind": {"enum": ["json", "empty"]},
+        "stdout_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "stdout_json_sha256": {
+          "anyOf": [
+            {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            {"type": "null"}
+          ]
+        },
+        "stdout_bytes": {"type": "integer", "minimum": 0},
+        "stderr_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "stderr_bytes": {"type": "integer", "minimum": 0},
+        "semantic_summary": {"type": ["object", "null"]}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "soa-legacy-cli-contract.v0.1"},
+    "cases": {
+      "type": "object",
+      "required": [
+        "run_suite",
+        "paired_generalization",
+        "independent_provenance",
+        "exact_legacy_comparison",
+        "invalid_trial_count",
+        "invalid_service_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "run_suite": {"$ref": "#/$defs/case"},
+        "paired_generalization": {"$ref": "#/$defs/case"},
+        "independent_provenance": {"$ref": "#/$defs/case"},
+        "exact_legacy_comparison": {"$ref": "#/$defs/case"},
+        "invalid_trial_count": {"$ref": "#/$defs/case"},
+        "invalid_service_count": {"$ref": "#/$defs/case"}
+      }
+    },
+    "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

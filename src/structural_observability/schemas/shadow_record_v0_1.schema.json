@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/shadow-record.v0.1.json",
+  "title": "ShadowRecord v0.1",
+  "description": "A frame-pair observer-shadow assessment. Not-evaluated records must not declare blind nodes or candidate support.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_frame",
+    "restricted_frame",
+    "affinity_distortion",
+    "neighborhood_distortion",
+    "diagnostic_field_distortion",
+    "guidance_inconsistency",
+    "blind_set_summary"
+  ],
+  "properties": {
+    "source_frame": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "restricted_frame": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "affinity_distortion": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "neighborhood_distortion": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "diagnostic_field_distortion": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "guidance_inconsistency": {
+      "type": ["number", "null"],
+      "minimum": 0
+    },
+    "blind_set_summary": {
+      "$ref": "#/$defs/blind_set_summary"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "blind_set_summary": {
+            "properties": {
+              "status": {"const": "not_evaluated"}
+            },
+            "required": ["status"]
+          }
+        },
+        "required": ["blind_set_summary"]
+      },
+      "then": {
+        "properties": {
+          "affinity_distortion": {"type": "null"},
+          "neighborhood_distortion": {"type": "null"},
+          "diagnostic_field_distortion": {"type": "null"},
+          "guidance_inconsistency": {"type": "null"},
+          "blind_set_summary": {
+            "properties": {
+              "declared_blind_nodes": {"maxItems": 0},
+              "candidate_support": {"maxProperties": 0},
+              "limitations": {"minItems": 1}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blind_set_summary": {
+            "properties": {
+              "status": {"const": "evaluated"}
+            },
+            "required": ["status"]
+          }
+        },
+        "required": ["blind_set_summary"]
+      },
+      "then": {
+        "properties": {
+          "source_frame": {"type": "string", "minLength": 1},
+          "restricted_frame": {"type": "string", "minLength": 1},
+          "affinity_distortion": {"type": "number", "minimum": 0},
+          "neighborhood_distortion": {"type": "number", "minimum": 0},
+          "diagnostic_field_distortion": {"type": "number", "minimum": 0},
+          "guidance_inconsistency": {"type": "number", "minimum": 0},
+          "blind_set_summary": {
+            "properties": {
+              "candidate_support": {"minProperties": 1}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "blind_set_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "method",
+        "declared_blind_nodes",
+        "candidate_support",
+        "limitations",
+        "diagnostic_evidence"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["evaluated", "not_evaluated"]
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "declared_blind_nodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "candidate_support": {
+          "type": "object",
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "enum": ["supported", "unsupported", "ambiguous", "not_evaluated"]
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "diagnostic_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "projected_shadow_detectable",
+            "denominator_valid",
+            "Delta_abs"
+          ],
+          "properties": {
+            "projected_shadow_detectable": {"type": "boolean"},
+            "denominator_valid": {"type": "boolean"},
+            "Delta_abs": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    }
+  }
+}

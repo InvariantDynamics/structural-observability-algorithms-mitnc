@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/soa-v1-m0-completion-receipt.v0.1.json",
+  "title": "SOA v1.0 M0 Completion Receipt v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "baseline",
+    "contract_surface",
+    "source_state",
+    "dependency_locks",
+    "b0_evidence",
+    "euclidean_assumptions",
+    "gates",
+    "qualification",
+    "limitations",
+    "claim_boundary",
+    "receipt_id",
+    "receipt_sha256"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "fileReceipt": {
+      "type": "object",
+      "required": ["path", "sha256", "bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 1}
+      }
+    },
+    "exactComparison": {
+      "type": "object",
+      "required": ["passed", "total_differences", "actual_manifest_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "passed": {"type": "boolean"},
+        "total_differences": {"type": "integer", "minimum": 0},
+        "actual_manifest_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "b0Receipt": {
+      "type": "object",
+      "required": [
+        "receipt_id",
+        "receipt_sha256",
+        "raw_samples_sha256",
+        "source_revision",
+        "qualification_status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "receipt_id": {"type": "string", "minLength": 1},
+        "receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "raw_samples_sha256": {"$ref": "#/$defs/sha256"},
+        "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "qualification_status": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "soa-v1-m0-completion-receipt.v0.1"},
+    "baseline": {
+      "type": "object",
+      "required": ["baseline_id", "source_revision", "manifest_sha256", "exact_comparison"],
+      "additionalProperties": false,
+      "properties": {
+        "baseline_id": {"type": "string", "minLength": 1},
+        "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "exact_comparison": {"$ref": "#/$defs/exactComparison"}
+      }
+    },
+    "contract_surface": {
+      "type": "object",
+      "required": ["contract_surface_id", "source_revision", "manifest_sha256", "exact_comparison"],
+      "additionalProperties": false,
+      "properties": {
+        "contract_surface_id": {"type": "string", "minLength": 1},
+        "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "exact_comparison": {"$ref": "#/$defs/exactComparison"}
+      }
+    },
+    "source_state": {
+      "type": "object",
+      "required": [
+        "git_head",
+        "git_tree",
+        "baseline_revision_is_ancestor",
+        "legacy_runtime_matches_baseline",
+        "observed_legacy_runtime_sha256",
+        "runtime_source_tree_sha256",
+        "runtime_source_file_count",
+        "worktree_clean",
+        "dirty_entries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "git_head": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "git_tree": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "baseline_revision_is_ancestor": {"type": "boolean"},
+        "legacy_runtime_matches_baseline": {"type": "boolean"},
+        "observed_legacy_runtime_sha256": {"$ref": "#/$defs/sha256"},
+        "runtime_source_tree_sha256": {"$ref": "#/$defs/sha256"},
+        "runtime_source_file_count": {"type": "integer", "minimum": 1},
+        "worktree_clean": {"type": "boolean"},
+        "dirty_entries": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "dependency_locks": {
+      "type": "object",
+      "required": ["pyproject.toml", "uv.lock"],
+      "additionalProperties": false,
+      "properties": {
+        "pyproject.toml": {"$ref": "#/$defs/fileReceipt"},
+        "uv.lock": {"$ref": "#/$defs/fileReceipt"}
+      }
+    },
+    "b0_evidence": {
+      "type": "object",
+      "required": [
+        "left",
+        "right",
+        "comparison_artifact",
+        "comparison_artifact_matches_recomputed",
+        "comparison_differences",
+        "recomputed_comparison_sha256",
+        "qualification_status",
+        "passed",
+        "qualified",
+        "total_differences"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "left": {"$ref": "#/$defs/b0Receipt"},
+        "right": {"$ref": "#/$defs/b0Receipt"},
+        "comparison_artifact": {"$ref": "#/$defs/fileReceipt"},
+        "comparison_artifact_matches_recomputed": {"type": "boolean"},
+        "comparison_differences": {"type": "array", "items": {"type": "object"}},
+        "recomputed_comparison_sha256": {"$ref": "#/$defs/sha256"},
+        "qualification_status": {"type": "string", "minLength": 1},
+        "passed": {"type": "boolean"},
+        "qualified": {"type": "boolean"},
+        "total_differences": {"type": "integer", "minimum": 0}
+      }
+    },
+    "euclidean_assumptions": {
+      "type": "object",
+      "required": ["path", "sha256", "bytes", "expected_ids", "observed_ids"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"const": "docs/legacy_euclidean_assumptions.md"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "expected_ids": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^EUC-[0-9]{3}$"},
+          "minItems": 6,
+          "uniqueItems": true
+        },
+        "observed_ids": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^EUC-[0-9]{3}$"},
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "boolean"}
+    },
+    "qualification": {
+      "type": "object",
+      "required": ["status", "qualified", "required_evidence_passed", "failed_gates"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "qualified_m0_complete",
+            "candidate_dirty_worktree",
+            "not_qualified_evidence_failure"
+          ]
+        },
+        "qualified": {"type": "boolean"},
+        "required_evidence_passed": {"type": "boolean"},
+        "failed_gates": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "claim_boundary": {"type": "string", "minLength": 1},
+    "receipt_id": {"type": "string", "pattern": "^soa-v1-m0-[0-9a-f]{20}$"},
+    "receipt_sha256": {"$ref": "#/$defs/sha256"}
+  }
+}

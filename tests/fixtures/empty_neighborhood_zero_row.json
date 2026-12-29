@@ -1,0 +1,11 @@
+{
+  "time_index": "zero_row",
+  "nodes": ["a", "b"],
+  "directed_edges": [],
+  "edge_weights": [],
+  "telemetry_matrix": [[0.0], [0.0]],
+  "metadata": {
+    "true_root": "a",
+    "diagnostic_potential": [0.0, 0.0]
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/paired-shadow-pilot.v0.1.json",
+  "title": "Paired-Frame Independent Provenance Pilot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "pilot_id", "generated_at", "producer_path", "comparison_contract", "inputs", "cases", "limitations"],
+  "properties": {
+    "schema_version": {"const": "paired-shadow-pilot.v0.1"},
+    "pilot_id": {"const": "paired-frame-independent-provenance-v0.12"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "producer_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_method", "transformation_method", "comparison_method", "v0_11_generator_reused"],
+      "properties": {
+        "source_method": {"const": "run_soa"},
+        "transformation_method": {"const": "declared_mof_transform_v0.1"},
+        "comparison_method": {"const": "paired_mof_comparison_v0.1"},
+        "v0_11_generator_reused": {"const": false}
+      }
+    },
+    "comparison_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "shadow_schema_version", "mof_schema_version", "support_rule", "epsilon"],
+      "properties": {
+        "method": {"const": "paired_mof_comparison_v0.1"},
+        "shadow_schema_version": {"const": "shadow-record.v0.2"},
+        "mof_schema_version": {"const": "mof-record.v0.2"},
+        "support_rule": {"const": "incident_affinity_and_shared_operator_signal"},
+        "epsilon": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/input_record"}
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {"$ref": "#/$defs/case"}
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "number_vector": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "number"}
+    },
+    "input_document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "input_id", "family", "target_node", "mesh", "config"],
+      "properties": {
+        "schema_version": {"const": "paired-frame-pilot-input.v0.1"},
+        "input_id": {"enum": ["diamond-dag-5", "asymmetric-service-6"]},
+        "family": {"enum": ["diamond_dag", "asymmetric_service"]},
+        "target_node": {"type": "string", "minLength": 1},
+        "mesh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["time_index", "nodes", "directed_edges", "edge_weights", "telemetry_matrix", "metadata"],
+          "properties": {
+            "time_index": {"type": ["string", "integer"]},
+            "nodes": {"type": "array", "minItems": 5, "maxItems": 6, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+            "directed_edges": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 1}}
+            },
+            "edge_weights": {"$ref": "#/$defs/number_vector"},
+            "telemetry_matrix": {"type": "array", "minItems": 5, "maxItems": 6, "items": {"$ref": "#/$defs/number_vector"}},
+            "metadata": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["diagnostic_potential", "previous_potential", "true_root"],
+              "properties": {
+                "diagnostic_potential": {"$ref": "#/$defs/number_vector"},
+                "previous_potential": {"$ref": "#/$defs/number_vector"},
+                "true_root": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["alpha", "topology_k", "telemetry_k", "sigma_sp", "topology_mode", "normalization_method", "symmetrize", "standardize_telemetry", "neighborhood_k", "neighborhood_threshold", "include_self_neighborhood", "zero_row_affinity", "empty_neighborhood", "chart_method", "chart_dimension", "diffusion_steps", "diffusion_beta", "leadlag_max_lag", "seed", "epsilon", "frame_id"],
+          "properties": {
+            "alpha": {"type": "number", "minimum": 0, "maximum": 1},
+            "topology_k": {"type": ["integer", "null"], "minimum": 1},
+            "telemetry_k": {"type": ["integer", "null"], "minimum": 1},
+            "sigma_sp": {"type": "number", "exclusiveMinimum": 0},
+            "topology_mode": {"type": "string", "minLength": 1},
+            "normalization_method": {"type": "string", "minLength": 1},
+            "symmetrize": {"type": "boolean"},
+            "standardize_telemetry": {"type": "boolean"},
+            "neighborhood_k": {"type": ["integer", "null"], "minimum": 1},
+            "neighborhood_threshold": {"type": ["number", "null"], "minimum": 0},
+            "include_self_neighborhood": {"type": "boolean"},
+            "zero_row_affinity": {"type": "string", "minLength": 1},
+            "empty_neighborhood": {"type": "string", "minLength": 1},
+            "chart_method": {"type": "string", "minLength": 1},
+            "chart_dimension": {"type": "integer", "minimum": 0},
+            "diffusion_steps": {"type": "integer", "minimum": 0},
+            "diffusion_beta": {"type": "number", "minimum": 0, "maximum": 1},
+            "leadlag_max_lag": {"type": "integer", "minimum": 0},
+            "seed": {"type": "integer"},
+            "epsilon": {"type": "number", "exclusiveMinimum": 0},
+            "frame_id": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "input_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_id", "family", "node_count", "input_sha256", "input_document", "source_mof"],
+      "properties": {
+        "input_id": {"enum": ["diamond-dag-5", "asymmetric-service-6"]},
+        "family": {"enum": ["diamond_dag", "asymmetric_service"]},
+        "node_count": {"enum": [5, 6]},
+        "input_sha256": {"$ref": "#/$defs/digest"},
+        "input_document": {"$ref": "#/$defs/input_document"},
+        "source_mof": {"type": "object"}
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metric_relation", "candidate_support", "declared_blind_nodes"],
+      "properties": {
+        "metric_relation": {"enum": ["zero", "support_preserving_nonzero", "support_collapse_nonzero"]},
+        "candidate_support": {"enum": ["supported", "unsupported"]},
+        "declared_blind_nodes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["case_id", "input_id", "family", "node_count", "case_kind", "candidate_id", "provenance", "source_mof", "restricted_mof", "shadow_record", "expected"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "input_id": {"enum": ["diamond-dag-5", "asymmetric-service-6"]},
+        "family": {"enum": ["diamond_dag", "asymmetric_service"]},
+        "node_count": {"enum": [5, 6]},
+        "case_kind": {"enum": ["identity_control", "permutation_control", "support_preserving_control", "support_collapse_boundary"]},
+        "candidate_id": {"type": "string", "minLength": 1},
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input_sha256", "source_method", "transformation", "comparison_method"],
+          "properties": {
+            "input_sha256": {"$ref": "#/$defs/digest"},
+            "source_method": {"const": "run_soa"},
+            "transformation": {"enum": ["identity_copy", "node_order_reversal", "uniform_field_scale", "single_node_support_collapse"]},
+            "comparison_method": {"const": "paired_mof_comparison_v0.1"}
+          }
+        },
+        "source_mof": {"type": "object"},
+        "restricted_mof": {"type": "object"},
+        "shadow_record": {"type": "object"},
+        "expected": {"$ref": "#/$defs/expected"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"case_kind": {"const": "identity_control"}}, "required": ["case_kind"]},
+          "then": {"properties": {"provenance": {"properties": {"transformation": {"const": "identity_copy"}}}, "expected": {"properties": {"metric_relation": {"const": "zero"}, "candidate_support": {"const": "supported"}, "declared_blind_nodes": {"maxItems": 0}}}}}
+        },
+        {
+          "if": {"properties": {"case_kind": {"const": "permutation_control"}}, "required": ["case_kind"]},
+          "then": {"properties": {"provenance": {"properties": {"transformation": {"const": "node_order_reversal"}}}, "expected": {"properties": {"metric_relation": {"const": "zero"}, "candidate_support": {"const": "supported"}, "declared_blind_nodes": {"maxItems": 0}}}}}
+        },
+        {
+          "if": {"properties": {"case_kind": {"const": "support_preserving_control"}}, "required": ["case_kind"]},
+          "then": {"properties": {"provenance": {"properties": {"transformation": {"const": "uniform_field_scale"}}}, "expected": {"properties": {"metric_relation": {"const": "support_preserving_nonzero"}, "candidate_support": {"const": "supported"}, "declared_blind_nodes": {"maxItems": 0}}}}}
+        },
+        {
+          "if": {"properties": {"case_kind": {"const": "support_collapse_boundary"}}, "required": ["case_kind"]},
+          "then": {"properties": {"provenance": {"properties": {"transformation": {"const": "single_node_support_collapse"}}}, "expected": {"properties": {"metric_relation": {"const": "support_collapse_nonzero"}, "candidate_support": {"const": "unsupported"}, "declared_blind_nodes": {"minItems": 1, "maxItems": 1}}}}}
+        }
+      ]
+    }
+  }
+}

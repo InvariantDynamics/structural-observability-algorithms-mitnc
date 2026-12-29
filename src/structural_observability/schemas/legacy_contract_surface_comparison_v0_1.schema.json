@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/legacy-contract-surface-comparison.v0.1.json",
+  "title": "SOA Legacy Contract Surface Comparison v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "contract_surface_id",
+    "mode",
+    "passed",
+    "total_differences",
+    "reported_differences",
+    "differences_truncated",
+    "expected_manifest_sha256",
+    "actual_manifest_sha256",
+    "claim_boundary"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "soa-legacy-contract-surface-comparison.v0.1"},
+    "contract_surface_id": {"type": "string", "minLength": 1},
+    "mode": {"const": "exact"},
+    "passed": {"type": "boolean"},
+    "total_differences": {"type": "integer", "minimum": 0},
+    "reported_differences": {"type": "array", "items": {"type": "object"}},
+    "differences_truncated": {"type": "boolean"},
+    "expected_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "actual_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "claim_boundary": {"type": "string", "minLength": 1}
+  }
+}

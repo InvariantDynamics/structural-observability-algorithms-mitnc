@@ -1,0 +1,5 @@
+{
+  "description": "Shuffled anomaly negative control must remain visible as M_shuffled_anomaly and a diagnostic field.",
+  "control_name": "M_shuffled_anomaly",
+  "diagnostic_field": "shuffled_anomaly_backward_diffusion"
+}

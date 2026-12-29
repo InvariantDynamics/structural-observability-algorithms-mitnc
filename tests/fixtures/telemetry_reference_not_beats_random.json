@@ -1,0 +1,11 @@
+{
+  "description": "Calibration fixture where telemetry-only reference does not beat random.",
+  "M_SO": 0.4,
+  "M_random": 0.5,
+  "M_degree": 0.2,
+  "M_shuffled_anomaly": 0.2,
+  "M_shuffled_telemetry": 0.2,
+  "M_time_permuted": 0.2,
+  "M_topology": 0.4,
+  "M_telemetry": 0.5
+}

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/v1/observer-frame-spec.v1.0.json",
+  "title": "SOA ObserverFrameSpec v1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "frame_id",
+    "system_ref",
+    "scope",
+    "time_spec",
+    "query_ref",
+    "projection_spec",
+    "affinity_spec",
+    "representation_spec",
+    "geometry_spec",
+    "neighborhood_spec",
+    "potential_spec",
+    "operator_family",
+    "control_suite",
+    "fallback_policy",
+    "numerical_policy",
+    "resolution_policy",
+    "compute_budget",
+    "uncertainty_spec",
+    "missingness_policy",
+    "lineage_refs",
+    "evidence_ceiling",
+    "authority",
+    "content_digest"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "nonEmptyObject": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "geometryKind": {
+      "enum": [
+        "graph_discrete",
+        "vector_euclidean",
+        "riemannian_intrinsic"
+      ]
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "soa-observer-frame-spec.v1.0"},
+    "frame_id": {"type": "string", "minLength": 1},
+    "system_ref": {"type": "string", "minLength": 1},
+    "scope": {"$ref": "#/$defs/nonEmptyObject"},
+    "time_spec": {"$ref": "#/$defs/nonEmptyObject"},
+    "query_ref": {"type": "string", "minLength": 1},
+    "projection_spec": {"$ref": "#/$defs/nonEmptyObject"},
+    "affinity_spec": {"$ref": "#/$defs/nonEmptyObject"},
+    "representation_spec": {"$ref": "#/$defs/nonEmptyObject"},
+    "geometry_spec": {
+      "$ref": "https://structural-observability.local/schema/v1/geometry-spec.v1.0.json"
+    },
+    "neighborhood_spec": {"$ref": "#/$defs/nonEmptyObject"},
+    "potential_spec": {"$ref": "#/$defs/nonEmptyObject"},
+    "operator_family": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "kind"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "minLength": 1},
+          "parameters": {"type": "object"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "control_suite": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "fallback_policy": {
+      "type": "object",
+      "required": ["default", "routes"],
+      "additionalProperties": false,
+      "properties": {
+        "default": {"const": "fail_closed"},
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["failure_classes", "target"],
+            "additionalProperties": false,
+            "properties": {
+              "failure_classes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "not": {"enum": ["*", "all", "any", "generic"]}
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "target": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "numerical_policy": {"$ref": "#/$defs/nonEmptyObject"},
+    "resolution_policy": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": {
+          "enum": ["pinned", "advisory", "shadow_only", "activated"]
+        },
+        "pinned_geometry_kind": {"$ref": "#/$defs/geometryKind"}
+      },
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {"mode": {"const": "pinned"}},
+            "required": ["mode"]
+          },
+          "then": {"required": ["pinned_geometry_kind"]}
+        }
+      ]
+    },
+    "compute_budget": {"$ref": "#/$defs/nonEmptyObject"},
+    "uncertainty_spec": {"$ref": "#/$defs/nonEmptyObject"},
+    "missingness_policy": {"$ref": "#/$defs/nonEmptyObject"},
+    "lineage_refs": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "evidence_ceiling": {"type": "string", "minLength": 1},
+    "authority": {"const": "NO_AUTHORITY"},
+    "content_digest": {"$ref": "#/$defs/sha256"}
+  }
+}

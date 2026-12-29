@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://structural-observability.local/schema/legacy-b0-reproducibility.v0.1.json",
+  "title": "SOA Legacy B0 Reproducibility Comparison v0.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "left_receipt_id",
+    "right_receipt_id",
+    "passed",
+    "qualified",
+    "qualification_status",
+    "total_differences",
+    "reported_differences",
+    "performance_ratios",
+    "claim_boundary"
+  ],
+  "properties": {
+    "schema_version": {"const": "soa-legacy-b0-reproducibility.v0.1"},
+    "left_receipt_id": {"type": "string", "minLength": 1},
+    "right_receipt_id": {"type": "string", "minLength": 1},
+    "passed": {"type": "boolean"},
+    "qualified": {"type": "boolean"},
+    "qualification_status": {"enum": ["qualified_reproducible_reference", "semantic_reproduction_passed_but_unqualified", "reproduction_failed"]},
+    "total_differences": {"type": "integer", "minimum": 0},
+    "reported_differences": {"type": "array", "items": {"type": "object"}},
+    "performance_ratios": {"type": "object"},
+    "claim_boundary": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}
